@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>EcoSort · Waste scanner</title>
+    <link rel="icon" href="logo.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <a href="#scan" class="brand"><img src="logo.svg" alt="" width="39" height="39" />EcoSort</a>
+        <nav aria-label="Main navigation">
+          <a href="#scan" data-page="scan"><span data-icon="scan"></span>Scan</a>
+          <a href="#history" data-page="history"><span data-icon="history"></span>History</a>
+          <a href="#stats" data-page="stats"><span data-icon="bars"></span>Stats</a>
+          <a href="#model" data-page="model"><span data-icon="model"></span>Model</a>
+        </nav>
+        <div class="actions">
+          <span id="connection" class="state">Connecting</span
+          ><button id="theme" class="iconbtn" aria-label="Change theme" title="Change theme">
+            <span data-icon="moon"></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section id="scan" class="page" hidden>
+        <div class="heading">
+          <div>
+            <div class="eyebrow">Campus waste scanner</div>
+            <h1>Which bin does it go in?</h1>
+            <p>Photograph one item. The model guesses the material and the page shows the bin.</p>
+          </div>
+        </div>
+
+        <div class="columns workspace">
+          <article class="input" id="inputCard" aria-label="Photo">
+            <div id="photoTools" hidden>
+              <strong id="photoName"></strong>
+              <div class="tools">
+                <button class="secondary" id="replace">
+                  <span data-icon="replace"></span>Replace
+                </button>
+                <button class="secondary" id="clear"><span data-icon="close"></span>Clear</button>
+              </div>
+            </div>
+
+            <div id="drop">
+              <div id="empty">
+                <div class="corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+                <img class="art" src="samples/scan-art.png" alt="" width="320" height="160" />
+                <h2>Drop a photo here</h2>
+                <p>JPG, PNG or WebP &nbsp;·&nbsp; Up to 8 MB</p>
+                <div class="chooser">
+                  <button class="primary" id="browse">
+                    <span data-icon="upload"></span>Choose photo
+                  </button>
+                  <button class="secondary" id="camera">
+                    <span data-icon="camera"></span>Use camera
+                  </button>
+                </div>
+              </div>
+              <div id="picture" hidden>
+                <img id="preview" alt="Selected photo" />
+              </div>
+            </div>
+
+            <input type="file" id="picker" accept="image/jpeg,image/png,image/webp" hidden />
+            <input type="file" id="capture" accept="image/*" capture="environment" hidden />
+
+            <div id="submitArea" hidden>
+              <button id="classify" class="primary full" disabled>
+                <span data-icon="scan"></span>Classify item
+              </button>
+            </div>
+          </article>
+
+          <article class="panel result" id="guideCard">
+            <div class="panelhead">
+              <h2>Material guide</h2>
+              <span class="subtle">7 labels</span>
+            </div>
+            <div class="materialList" id="materials"></div>
+            <div class="modelInfo">
+              <span id="modeIcon" aria-hidden="true"></span>
+              <div>
+                <strong>Local model</strong>
+                <p id="modeNote">MobileNetV2, 224 px, CPU</p>
+              </div>
+              <span id="rulePill" class="pill"></span>
+            </div>
+          </article>
+
+          <article class="panel result" id="result" hidden>
+            <div class="panelhead">
+              <h2>Prediction</h2>
+              <span id="resultState" class="pill"></span>
+            </div>
+            <div class="answer" id="answer"></div>
+            <p id="binline" class="binline"></p>
+            <div class="topScore" id="topScore"></div>
+            <div id="candidates"></div>
+            <div class="review">
+              <label class="subtle" for="feedback">Is this right? Pick the material you would use.</label>
+              <div class="controls">
+                <select id="feedback" aria-label="Correct material"></select>
+                <button class="primary" id="save"><span data-icon="shield"></span>Save answer</button>
+              </div>
+              <p class="footnote" id="saved"></p>
+            </div>
+          </article>
+        </div>
+
+        <article class="samples">
+          <div class="panelhead">
+            <h2>Try a sample photo</h2>
+            <span class="subtle">Select one to preview it</span>
+          </div>
+          <div class="gallery">
+            <button class="thumb" data-sample="can.jpg">
+              <img src="photos/can.jpg" alt="" /><b>Drink can</b>
+            </button>
+            <button class="thumb" data-sample="envelope.jpg">
+              <img src="photos/envelope.jpg" alt="" /><b>Envelope</b>
+            </button>
+            <button class="thumb" data-sample="jar.jpg">
+              <img src="photos/jar.jpg" alt="" /><b>Glass jar</b>
+            </button>
+            <button class="thumb" data-sample="challenge.jpg">
+              <img src="photos/challenge.jpg" alt="" /><b>Hard case</b>
+            </button>
+          </div>
+        </article>
+      </section>
+
+      <section id="history" class="page" hidden>
+        <div class="heading">
+          <div>
+            <div class="eyebrow">Shared on this device</div>
+            <h1>Scan history</h1>
+            <p>Every scan is saved. The model's own guess stays in the table after someone corrects it.</p>
+          </div>
+        </div>
+        <article class="panel">
+          <div class="panelhead">
+            <h2>Saved scans</h2>
+            <span id="recordCount" class="subtle"></span>
+          </div>
+          <div class="tablebox">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Time</th>
+                  <th>Material</th>
+                  <th>Score</th>
+                  <th>Status</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="logs"></tbody>
+            </table>
+          </div>
+          <div id="pager">
+            <button class="secondary" id="previous">Previous</button
+            ><span id="pageNo" class="subtle"></span
+            ><button class="secondary" id="next">Next</button>
+          </div>
+        </article>
+        <p class="footnote">
+          Photos are not stored. Only the material, the score and the human answer are kept.
+        </p>
+      </section>
+
+      <section id="stats" class="page" hidden>
+        <div class="heading">
+          <div>
+            <div class="eyebrow">Live database</div>
+            <h1>Sorting insights</h1>
+            <p>Counts straight from the scans table.</p>
+          </div>
+          <button class="secondary" id="refresh"><span data-icon="history"></span>Refresh</button>
+        </div>
+        <div id="statsBody"></div>
+      </section>
+
+      <section id="model" class="page" hidden>
+        <div class="heading">
+          <div>
+            <div class="eyebrow">Model</div>
+            <h1>What runs behind the scanner</h1>
+            <p>One pretrained classifier, one review rule, one honest score.</p>
+          </div>
+          <a
+            class="secondary"
+            href="https://huggingface.co/sengtha/iany-waste-v1"
+            target="_blank"
+            rel="noopener"
+            >Model card <span data-icon="external"></span
+          ></a>
+        </div>
+        <article class="panel">
+          <div class="panelhead"><h2>Classifier</h2><span class="pill">ONNX</span></div>
+          <p class="scope">
+            <strong>iany-waste-v1</strong>, a MobileNetV2 trained on waste photos by iAny and published
+            under CC BY 4.0. The file is used unchanged and runs on the CPU inside the backend container.
+            Photos are centre cropped to 224 by 224 and scaled to -1..1 before inference.
+          </p>
+          <div class="materialList" id="modelLabels"></div>
+        </article>
+        <article class="panel">
+          <div class="panelhead"><h2>Review rule</h2></div>
+          <p class="scope" id="ruleText"></p>
+        </article>
+        <article class="panel">
+          <div class="panelhead"><h2>Measuring it</h2></div>
+          <p class="scope">
+            Put your own photos in one folder per label inside <code>photos/</code>, then run
+            <code>scripts/evaluate.sh</code>. The script prints accuracy and a table per label.
+            Report your own number, and discuss two wrong photos.
+          </p>
+        </article>
+      </section>
+
+      <footer>
+        <span>EcoSort &nbsp; / &nbsp; Professional Training 2</span
+        ><span><a href="photos/credits.txt" target="_blank" rel="noopener">Photo credits</a></span>
+      </footer>
+    </main>
+
+    <div id="toast" role="status" hidden></div>
+  </body>
+</html>
