@@ -1,0 +1,11 @@
+USE ecosort;
+
+CREATE TABLE IF NOT EXISTS scans (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    predicted VARCHAR(20) NOT NULL,
+    score FLOAT NOT NULL,
+    top3 JSON NOT NULL,
+    needs_review BOOLEAN NOT NULL,
+    feedback VARCHAR(20) NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
