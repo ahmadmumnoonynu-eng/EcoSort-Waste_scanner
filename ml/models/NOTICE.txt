@@ -1,0 +1,14 @@
+iany-waste-v1.onnx
+
+A MobileNetV2 classifier for waste photos, trained by iAny (E-KHMER Technology)
+and published on Hugging Face under CC BY 4.0.
+
+  https://huggingface.co/sengtha/iany-waste-v1
+  revision dc47cfd41e0d50e86f866ea01cd02eca0f03115e
+
+The file is unchanged. Only the name changed (model.onnx -> iany-waste-v1.onnx).
+Class order: can, glass, organic, other, paper, plastic_bottle, plastic_other.
+
+The model was trained by that team, not by us. Our work is the photo
+preparation, the API, the database, the review rule, the evaluation and the
+web page. Keep this file when you copy the project.
